@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>토익 혼동어휘 퀴즈</title>
+<meta name="claude:search" content="토익 빈출 혼동어휘 30쌍을 예문 빈칸 문제로 푸는 퀴즈 페이지. 보기를 OMR 답안지처럼 마킹하면 바로 채점되고 해석과 구별 요령이 나온다. 틀린 문제는 오답노트에 모여 다시 풀 수 있고, 단어장 탭에서 모든 예문을 볼 수 있다. 영어 어휘 문제집, 단어 시험지와 비슷하다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study: clear, quick, a little playful
+   IDEA a TOEIC OMR answer sheet printed in red, marked in pencil, graded with a red pen (○ right, ／ wrong)
+   PICTURE the live question card large, with the answer sheet beside it filling as you go
+   COLOUR white paper, OMR red print, pale pink fields, pencil graphite for marks; night = same sheet under a dark desk
+   TYPE IBM Plex Sans KR for everything, weight contrast 400/600/700
+   LAYOUT laptop: red title band, question card left, answer sheet right; phone: title, question, sheet below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16141a);--ink:light-dark(#1d1a20,#f3eef0);--mut:light-dark(#6b6370,#b2a8b4);--omr:light-dark(#d9384f,#ff7d8f);--head:light-dark(#d9384f,#3a1b24);--tint:light-dark(#fdecee,#251a1f);--line:light-dark(#f2b8c0,#5a2f39);--pen:light-dark(#2a2730,#ece6ee);--card:light-dark(#ffffff,#1d1a21)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.4vw,44px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.top{background:var(--head);color:#fff}
+.top .in{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
+h1{margin:0;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
+.sub{margin:8px 0 0;font-size:16px;opacity:.92;max-width:40em}
+.tabs{display:flex;gap:6px;background:rgb(255 255 255/.16);padding:5px;border-radius:12px}
+.tabs button{font:600 16px/1 inherit;font-family:inherit;color:#fff;background:none;border:0;border-radius:8px;min-height:44px;padding:0 18px;cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:#b5223a}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--omr);outline-offset:2px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-bottom:18px}
+.ctrl label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+select,input[type=search]{font:16px inherit;font-family:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px}
+.btn{font:600 16px/1 inherit;font-family:inherit;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--omr);background:var(--omr);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--omr)}
+.btn:hover{filter:brightness(1.06)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,36px);min-height:420px}
+.qhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut)}
+.qn{font-weight:700;color:var(--omr);font-size:16px}
+.tag{background:var(--tint);border-radius:999px;padding:3px 12px}
+.sent{font-size:clamp(21px,2.6vw,28px);line-height:1.45;font-weight:600;margin:26px 0 28px;letter-spacing:-.01em}
+.blank{display:inline-block;min-width:4.5em;border-bottom:3px solid var(--omr);height:1em;vertical-align:-.05em}
+.fillw{color:var(--omr);border-bottom:3px solid var(--omr)}
+.opts{display:grid;gap:10px}
+.opt{position:relative;display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:600 19px/1.3 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;min-height:56px;padding:8px 16px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--omr);background:var(--tint)}
+.opt:disabled{cursor:default}
+.bub{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--omr);color:var(--omr);font-size:13px;font-weight:700}
+.opt.pick .bub{background:var(--pen);border-color:var(--pen);color:transparent}
+.opt.ok{border-color:var(--omr);background:var(--tint)}
+.opt.ok::after,.opt.no::after{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--omr);font-size:34px;font-weight:400;line-height:1}
+.opt.ok::after{content:"○"}
+.opt.no::after{content:"／"}
+.fb{margin-top:22px;border-top:1.5px dashed var(--line);padding-top:18px;display:grid;gap:8px}
+.res{margin:0;font-weight:700;font-size:18px}
+.res.r{color:var(--omr)}
+.ko{margin:0}
+.tip{margin:0;color:var(--mut);font-size:15px}
+.tip b{color:var(--ink)}
+.next{margin-top:12px;justify-self:start}
+.keys{margin:18px 0 0;font-size:13px;color:var(--mut)}
+.sheet{background:var(--tint);border:1.5px solid var(--line);border-radius:18px;padding:16px 14px;position:sticky;top:16px}
+.sheet h2{margin:0 0 4px;font-size:16px;color:var(--omr);display:flex;justify-content:space-between}
+.sheet ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px;max-height:min(70vh,640px);overflow:auto}
+.row{display:grid;grid-template-columns:2.2em repeat(3,26px) 1fr;align-items:center;gap:6px;padding:3px 6px;border-radius:8px;font-size:13px}
+.row.cur{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--omr)}
+.num{color:var(--omr);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.b{width:22px;height:22px;border-radius:50%;border:1.2px solid var(--omr);color:var(--omr);display:grid;place-items:center;font-size:11px;font-weight:600}
+.b.fill{background:var(--pen);border-color:var(--pen);color:transparent}
+.b.none{visibility:hidden}
+.mark{color:var(--omr);font-size:22px;line-height:1;text-align:center}
+.end{text-align:left}
+.big{font-size:clamp(56px,9vw,88px);font-weight:700;line-height:1;color:var(--omr);margin:8px 0 6px;letter-spacing:-.03em}
+.big small{font-size:.4em;color:var(--mut);font-weight:600}
+.wl{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px}
+.wl li{border-left:3px solid var(--omr);padding:4px 0 4px 12px}
+.wl .k{color:var(--mut);font-size:14px}
+.row2{display:flex;flex-wrap:wrap;gap:10px}
+.empty{color:var(--mut)}
+#words .ctrl input{width:min(100%,360px)}
+.grp h2{font-size:22px;margin:28px 0 12px;color:var(--omr)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.wc{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px 18px}
+.wc h3{margin:0 0 10px;font-size:18px;line-height:1.3}
+.wc h3 span{color:var(--omr);margin-right:8px;font-variant-numeric:tabular-nums}
+.w{margin:0 0 12px}
+.w b{font-size:17px}
+.w .m{color:var(--mut);margin-left:6px}
+.w .e{margin:2px 0 0}
+.w .e em{font-style:normal;color:var(--omr);font-weight:700}
+.w .t{margin:0;color:var(--mut);font-size:14px}
+.wc .tp{margin:4px 0 0;padding-top:10px;border-top:1.5px dashed var(--line);font-size:14px}
+.src{font-size:13px;color:var(--mut);margin-top:28px}
+[hidden]{display:none!important}
+@media(max-width:899px){.wrap{grid-template-columns:minmax(0,1fr)}.sheet{position:static}.sheet ol{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));max-height:none}.card{min-height:0}}
+@media(max-width:600px){.tabs{width:100%}.tabs button{flex:1}.opt{font-size:17px}.keys{display:none}}
+@media(prefers-reduced-motion:no-preference){.opt.ok::after,.opt.no::after{animation:pop .25s ease-out}@keyframes pop{from{transform:translateY(-50%) scale(1.6);opacity:0}}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="in">
+  <div>
+    <h1>토익 혼동어휘 30</h1>
+    <p class="sub">자주 나오는 헷갈리는 단어 30쌍, 예문 66개. 빈칸에 맞는 단어를 골라 답안지에 마킹하세요.</p>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button id="t-quiz" role="tab" data-v="quiz">퀴즈</button>
+    <button id="t-words" role="tab" data-v="words">단어장</button>
+  </nav>
+</div></header>
+
+<main class="band"><div class="in">
+  <section id="quiz">
+    <div class="ctrl">
+      <label>범위
+        <select id="scope">
+          <option value="all">전체</option>
+          <option value="A">형용사 (1–12)</option>
+          <option value="B">동사 (13–20)</option>
+          <option value="C">명사 (21–24)</option>
+          <option value="D">부사 함정 (25–29)</option>
+          <option value="E">전치사·접속사 (30)</option>
+          <option value="wrong">오답노트</option>
+        </select>
+      </label>
+      <label>문제 수
+        <select id="count">
+          <option value="10">10문제</option>
+          <option value="20" selected>20문제</option>
+          <option value="999">전부</option>
+        </select>
+      </label>
+      <button class="btn" id="go">새로 시작</button>
+    </div>
+    <div class="wrap">
+      <article class="card" id="qcard" aria-live="polite"></article>
+      <aside class="sheet"><h2><span>답안지</span><span id="score"></span></h2><ol id="sheet"></ol></aside>
+    </div>
+  </section>
+
+  <section id="words" hidden>
+    <div class="ctrl">
+      <label>단어 찾기<input type="search" id="q" placeholder="예: raise, 무료"></label>
+    </div>
+    <div id="wlist"></div>
+    <p class="src">출처: 토익 수험 커뮤니티 혼동어휘 정리, 토익 강사 칼럼, 영어 혼동어 자료를 종합. ETS 공식 출제 빈도 통계는 아님.</p>
+  </section>
+</div></main>
+
+<script>
+{
+const D=[
+{n:1,c:'A',t:'considerable / considerate',tip:'양·정도면 considerable, 사람의 태도면 considerate.',w:[
+ ['considerable','상당한','The project required a [considerable] amount of time.','그 프로젝트는 상당한 시간이 필요했다.'],
+ ['considerate','사려 깊은','It was very [considerate] of you to call ahead.','미리 전화해 주시다니 정말 사려 깊으시네요.']]},
+{n:2,c:'A',t:'reliable / reliant',tip:'뒤에 on이 오면 reliant(의존하는). 믿을 만하면 reliable.',w:[
+ ['reliable','믿을 만한','We need a [reliable] supplier for this order.','이 주문을 맡길 믿을 만한 공급업체가 필요하다.'],
+ ['reliant','의존하는','The company is heavily [reliant] on overseas suppliers.','그 회사는 해외 공급업체에 크게 의존한다.']]},
+{n:3,c:'A',t:'successful / successive',tip:'숫자+기간 앞의 "연속"은 successive(= consecutive).',w:[
+ ['successful','성공적인','The product launch was very [successful].','제품 출시는 매우 성공적이었다.'],
+ ['successive','연속적인','Sales rose for three [successive] quarters.','매출이 세 분기 연속 올랐다.']]},
+{n:4,c:'A',t:'comparable / comparative',tip:'be comparable to(~와 비슷한), comparative analysis(비교 분석).',w:[
+ ['comparable','비슷한, 비교할 만한','Our prices are [comparable] to those of our competitors.','우리 가격은 경쟁사 가격과 비슷하다.'],
+ ['comparative','비교의, 상대적인','The report includes a [comparative] analysis of three markets.','보고서에는 세 시장의 비교 분석이 들어 있다.']]},
+{n:5,c:'A',t:'economic / economical',tip:'경제 "분야"면 economic, 돈이 "덜 드는"이면 economical.',w:[
+ ['economic','경제의','The country\'s [economic] growth slowed last year.','그 나라의 경제 성장은 작년에 둔화됐다.'],
+ ['economical','절약되는, 경제적인','This hybrid car is more [economical] than the old model.','이 하이브리드 차는 이전 모델보다 연비가 좋다.']]},
+{n:6,c:'A',t:'dependable / dependent',tip:'dependent on = ~에 달려 있는. 믿을 만한 사람은 dependable.',w:[
+ ['dependable','믿을 만한','Ms. Lee is a [dependable] team member.','이 씨는 믿을 만한 팀원이다.'],
+ ['dependent','의존하는, ~에 달린','Approval is [dependent] on the final budget.','승인은 최종 예산에 달려 있다.']]},
+{n:7,c:'A',t:'respectful / respective',tip:'their/your + 명사 앞의 "각자의"는 respective.',w:[
+ ['respectful','공손한','Please be [respectful] to all customers.','모든 고객에게 공손하게 대해 주세요.'],
+ ['respective','각각의','The managers returned to their [respective] offices.','매니저들은 각자의 사무실로 돌아갔다.']]},
+{n:8,c:'A',t:'confident / confidential',tip:'사람의 확신은 confident, 정보·문서는 confidential.',w:[
+ ['confident','자신 있는, 확신하는','We are [confident] that sales will improve.','우리는 매출이 나아질 것이라고 확신한다.'],
+ ['confidential','기밀의','Please keep all client information strictly [confidential].','모든 고객 정보는 철저히 기밀로 유지해 주세요.']]},
+{n:9,c:'A',t:'sensible / sensitive',tip:'sensitive to = ~에 민감한. 분별 있는 판단은 sensible.',w:[
+ ['sensible','분별 있는, 현명한','Cutting travel costs was a [sensible] decision.','출장비를 줄인 것은 현명한 결정이었다.'],
+ ['sensitive','민감한','This device is [sensitive] to changes in temperature.','이 기기는 온도 변화에 민감하다.']]},
+{n:10,c:'A',t:'informative / informed',tip:'keep A informed = A에게 계속 알려 주다. 내용이 유익하면 informative.',w:[
+ ['informative','유익한','The workshop was very [informative] for new staff.','그 워크숍은 신입 직원에게 매우 유익했다.'],
+ ['informed','잘 아는, 정보를 받은','We will keep you [informed] of any changes.','변경 사항이 있으면 계속 알려 드리겠습니다.']]},
+{n:11,c:'A',t:'industrial / industrious',tip:'장소·분야는 industrial, 사람의 성격은 industrious.',w:[
+ ['industrial','산업의','The factory is in an [industrial] complex outside the city.','그 공장은 도시 외곽 산업 단지에 있다.'],
+ ['industrious','근면한','The new assistant is [industrious] and well organized.','새 비서는 부지런하고 일 처리가 꼼꼼하다.']]},
+{n:12,c:'A',t:'extensive / extended',tip:'경험·범위가 넓으면 extensive, 기간·시간이 늘면 extended.',w:[
+ ['extensive','광범위한, 폭넓은','She has [extensive] experience in marketing.','그녀는 마케팅 경력이 풍부하다.'],
+ ['extended','연장된','The store will have [extended] hours during the holidays.','연휴 기간에는 매장 영업시간이 연장된다.']]},
+{n:13,c:'B',t:'rise / raise',tip:'목적어가 있으면 raise. 토익은 raise funds(모금하다)가 단골.',w:[
+ ['rise','오르다 (rise-rose-risen)','Prices [rose] sharply last month.','지난달 물가가 급격히 올랐다.',['rose','raised']],
+ ['raise','올리다, 모금하다','The charity event [raised] over $10,000.','그 자선 행사는 1만 달러 넘게 모금했다.',['rose','raised']]]},
+{n:14,c:'B',t:'lie / lay',tip:'lie는 자동사(lie-lay-lain), lay는 타동사(lay-laid-laid).',w:[
+ ['lie','놓여 있다, 위치하다','City Hall [lies] next to the river.','시청은 강 옆에 있다.',['lies','lays']],
+ ['lay','놓다, 두다','Please [lay] the documents on my desk.','서류를 제 책상 위에 놓아 주세요.']]},
+{n:15,c:'B',t:'affect / effect',tip:'동사는 affect, 명사는 effect. take effect = 시행되다.',w:[
+ ['affect','영향을 주다','Bad weather may [affect] the delivery schedule.','악천후가 배송 일정에 영향을 줄 수 있다.'],
+ ['effect','효과, 시행','The new policy will take [effect] next Monday.','새 정책은 다음 주 월요일부터 시행된다.']]},
+{n:16,c:'B',t:'adapt / adopt',tip:'adapt to = ~에 적응하다. 정책·방안을 받아들이면 adopt.',w:[
+ ['adapt','적응하다','New employees quickly [adapt] to the work environment.','신입 직원들은 업무 환경에 빠르게 적응한다.'],
+ ['adopt','채택하다','The board decided to [adopt] the new hiring policy.','이사회는 새 채용 정책을 채택하기로 했다.']]},
+{n:17,c:'B',t:'ensure / assure / insure',tip:'assure 뒤엔 사람, ensure 뒤엔 that절, insure는 보험.',w:[
+ ['ensure','보장하다, 확실히 하다','Please [ensure] that all doors are locked.','모든 문이 잠겼는지 꼭 확인해 주세요.'],
+ ['assure','(사람에게) 장담하다','I [assure] you that the problem will be fixed.','문제가 해결될 것이라고 장담합니다.'],
+ ['insure','보험에 들다','The shipment is [insured] against damage.','그 화물은 파손에 대비해 보험에 들어 있다.',['ensured','assured','insured']]]},
+{n:18,c:'B',t:'expand / extend',tip:'규모·사업은 expand, 기간·마감은 extend.',w:[
+ ['expand','확장하다','The company plans to [expand] into Asian markets.','그 회사는 아시아 시장으로 확장할 계획이다.'],
+ ['extend','연장하다','The deadline has been [extended] until Friday.','마감이 금요일까지 연장되었다.',['expanded','extended']]]},
+{n:19,c:'B',t:'proceed / precede',tip:'proceed to/with(~로 가다, ~을 진행하다), precede는 목적어가 바로 온다.',w:[
+ ['proceed','진행하다, 이동하다','Passengers should [proceed] to Gate 12.','승객 여러분은 12번 게이트로 이동해 주세요.'],
+ ['precede','~에 앞서다','A short speech will [precede] the dinner.','만찬에 앞서 짧은 연설이 있을 예정이다.']]},
+{n:20,c:'B',t:'lend / borrow',tip:'lend A B(A에게 B를 빌려주다), borrow A from B(B에게서 A를 빌리다).',w:[
+ ['lend','빌려주다','Could you [lend] me your laptop charger?','노트북 충전기 좀 빌려주실 수 있나요?'],
+ ['borrow','빌리다','Members can [borrow] up to five books at a time.','회원은 한 번에 다섯 권까지 빌릴 수 있다.']]},
+{n:21,c:'C',t:'complement / compliment',tip:'complimentary = 무료의. 토익 최빈출 표현.',w:[
+ ['complementary','보완하는','The two teams have [complementary] skills.','두 팀은 서로 보완되는 역량을 갖고 있다.'],
+ ['complimentary','무료의, 칭찬하는','Guests will receive a [complimentary] breakfast.','투숙객에게는 무료 조식이 제공된다.']]},
+{n:22,c:'C',t:'prospective / perspective',tip:'명사 앞 "장래의, 예비의"는 prospective, "관점"은 perspective.',w:[
+ ['prospective','장래의, 예비의','We are meeting [prospective] clients this afternoon.','오늘 오후에 예비 고객들을 만난다.'],
+ ['perspective','관점','Her report offers a fresh [perspective] on the issue.','그녀의 보고서는 그 문제에 대한 새로운 관점을 제시한다.']]},
+{n:23,c:'C',t:'personal / personnel',tip:'personnel = 직원들, 인사부. personnel department가 단골.',w:[
+ ['personal','개인의','Please do not use office computers for [personal] matters.','사무실 컴퓨터를 개인 용무에 쓰지 마세요.'],
+ ['personnel','직원, 인사부','Submit the form to the [personnel] department.','양식을 인사부에 제출하세요.']]},
+{n:24,c:'C',t:'access / excess',tip:'in excess of = ~을 초과하여. 접근·이용은 access.',w:[
+ ['access','접근, 접속하다','Employees can [access] the database from home.','직원들은 집에서 데이터베이스에 접속할 수 있다.'],
+ ['excess','초과','Luggage in [excess] of 20 kg will be charged.','20kg을 초과하는 수하물에는 요금이 부과된다.']]},
+{n:25,c:'D',t:'late / lately',tip:'late = 늦게, lately = 최근에(현재완료와 자주 쓰임).',w:[
+ ['late','늦게','The meeting started 20 minutes [late].','회의가 20분 늦게 시작됐다.'],
+ ['lately','최근에','Sales have been slow [lately].','최근 매출이 부진하다.']]},
+{n:26,c:'D',t:'hard / hardly',tip:'hard = 열심히, hardly = 거의 ~않다(부정의 뜻).',w:[
+ ['hard','열심히','The team worked [hard] to finish on time.','팀은 제때 끝내려고 열심히 일했다.'],
+ ['hardly','거의 ~않다','There is [hardly] any time left before the deadline.','마감까지 시간이 거의 남지 않았다.']]},
+{n:27,c:'D',t:'near / nearly',tip:'near = 가까이(에), nearly = 거의(= almost).',w:[
+ ['near','가까이에','The hotel is located [near] the airport.','그 호텔은 공항 근처에 있다.'],
+ ['nearly','거의','The renovation is [nearly] complete.','보수 공사가 거의 끝났다.']]},
+{n:28,c:'D',t:'high / highly',tip:'high = 높이(물리적), highly = 매우(highly qualified, highly recommended).',w:[
+ ['high','높이','The drone can fly [high] above the building.','그 드론은 건물 위로 높이 날 수 있다.'],
+ ['highly','매우','Ms. Park is a [highly] qualified candidate.','박 씨는 매우 뛰어난 자격을 갖춘 지원자다.']]},
+{n:29,c:'D',t:'friendly · costly · timely',tip:'-ly로 끝나지만 형용사. 동사를 꾸밀 땐 in a friendly manner처럼 쓴다.',w:[
+ ['friendly','친절한 (형용사)','The hotel staff were very [friendly].','호텔 직원들이 매우 친절했다.',['friendly','friendliness','friend']],
+ ['costly','비용이 많이 드는 (형용사)','Repairing the old machine would be too [costly].','오래된 기계를 고치는 것은 비용이 너무 많이 들 것이다.',['costly','costs','costing']],
+ ['timely','시기적절한 (형용사)','Thank you for your [timely] response.','빠르게 답변해 주셔서 감사합니다.',['timely','time','timing']]]},
+{n:30,c:'E',t:'due to·despite / because·although',tip:'뒤에 명사가 오면 전치사(due to, despite), 주어+동사가 오면 접속사(because, although).',w:[
+ ['due to','~ 때문에 (+명사)','The flight was delayed [due to] heavy snow.','폭설 때문에 항공편이 지연됐다.',['due to','because']],
+ ['because','~ 때문에 (+문장)','The flight was delayed [because] it snowed heavily.','눈이 많이 와서 항공편이 지연됐다.',['due to','because']],
+ ['despite','~에도 불구하고 (+명사)','[Despite] the rain, the event was held outdoors.','비가 왔는데도 행사는 야외에서 열렸다.',['Despite','Although']],
+ ['although','~이지만 (+문장)','[Although] it rained, the event was held outdoors.','비가 왔지만 행사는 야외에서 열렸다.',['Despite','Although']]]}
+];
+const CAT={A:'형용사',B:'동사',C:'명사',D:'부사 함정',E:'전치사·접속사'};
+const L='ABC';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ALL=[];
+D.forEach(p=>p.w.forEach((w,i)=>{const ans=w[2].match(/\[(.+?)\]/)[1];ALL.push({id:p.n+'-'+i,p,word:w[0],m:w[1],s:w[2],ko:w[3],ans,opts:w[4]||p.w.map(x=>x[0])})}));
+const BY=Object.fromEntries(ALL.map(q=>[q.id,q]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const KEY='toeicMix.wrong';
+let wrong=new Set();
+try{wrong=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...wrong]))}catch(e){}};
+let set=[],idx=0,note='';
+
+const sentence=(q,done)=>esc(q.s).replace(/\[(.+?)\]/,done?'<span class="fillw">$1</span>':'<span class="blank" aria-label="빈칸"></span>');
+
+function start(){
+  const sc=$('#scope').value,n=+$('#count').value;
+  let pool=sc==='all'?ALL:sc==='wrong'?ALL.filter(q=>wrong.has(q.id)):ALL.filter(q=>q.p.c===sc);
+  note=sc==='wrong'&&!pool.length?'오답노트가 비어 있어요. 다른 범위로 먼저 풀어 보세요.':'';
+  set=shuffle(pool.slice()).slice(0,n).map(q=>({q,opts:shuffle(q.opts.slice()),pick:null}));
+  idx=0;render();
+}
+function answer(k){
+  const x=set[idx];if(!x||x.pick!==null)return;
+  x.pick=k;
+  if(x.opts[k]===x.q.ans)wrong.delete(x.q.id);else wrong.add(x.q.id);
+  save();render();
+  const nb=$('#next');if(nb)nb.focus();
+}
+function next(){if(idx<set.length){idx++;render()}}
+function renderSheet(){
+  const got=set.filter(x=>x.pick!==null&&x.opts[x.pick]===x.q.ans).length;
+  const done=set.filter(x=>x.pick!==null).length;
+  $('#score').textContent=set.length?got+' / '+done:'';
+  $('#sheet').innerHTML=set.map((x,j)=>{
+    const r=x.pick===null?'':(x.opts[x.pick]===x.q.ans?'○':'／');
+    const bs=[0,1,2].map(k=>`<span class="b ${k>=x.opts.length?'none':''} ${x.pick===k?'fill':''}">${L[k]}</span>`).join('');
+    return `<li class="row ${j===idx?'cur':''}"><span class="num">${j+1}</span>${bs}<span class="mark" aria-label="${r==='○'?'정답':r?'오답':''}">${r}</span></li>`}).join('');
+  const cur=$('#sheet .cur');if(cur&&cur.scrollIntoView&&window.innerWidth>899)cur.scrollIntoView({block:'nearest'});
+}
+function render(){
+  renderSheet();
+  const c=$('#qcard');
+  if(note||!set.length){c.innerHTML=`<p class="empty">${esc(note||'문제가 없어요.')}</p>`;return}
+  if(idx>=set.length){renderEnd(c);return}
+  const x=set[idx],q=x.q,done=x.pick!==null,right=done&&x.opts[x.pick]===q.ans;
+  c.innerHTML=`<div class="qhead"><span class="qn">${idx+1} / ${set.length}</span><span class="tag">${q.p.n}. ${esc(CAT[q.p.c])} · ${esc(q.p.t)}</span></div>
+  <p class="sent">${sentence(q,done)}</p>
+  <div class="opts">${x.opts.map((o,k)=>{
+    let cls='opt';if(done){if(o===q.ans)cls+=' ok';else if(k===x.pick)cls+=' no';if(k===x.pick)cls+=' pick'}
+    return `<button class="${cls}" data-k="${k}" ${done?'disabled':''}><span class="bub">${L[k]}</span><span>${esc(o)}</span></button>`}).join('')}</div>
+  ${done?`<div class="fb"><p class="res ${right?'r':''}">${right?'정답이에요.':'아쉬워요. 정답은 '+esc(q.ans)+'.'}</p>
+  <p class="ko">${esc(q.ko)}</p><p class="tip"><b>${esc(q.ans)}</b> ${esc(q.m)}. ${esc(q.p.tip)}</p>
+  <button class="btn next" id="next">${idx+1<set.length?'다음 문제':'결과 보기'}</button></div>`:''}
+  <p class="keys">키보드: A·B·C 또는 1·2·3으로 고르고 Enter로 다음.</p>`;
+}
+function renderEnd(c){
+  const ok=set.filter(x=>x.opts[x.pick]===x.q.ans).length;
+  const bad=set.filter(x=>x.opts[x.pick]!==x.q.ans);
+  c.innerHTML=`<div class="end"><p class="qn">채점 결과</p><p class="big">${ok}<small> / ${set.length}</small></p>
+  <p>${bad.length?'틀린 '+bad.length+'문제는 오답노트에 저장됐어요.':'모두 맞혔어요.'}</p>
+  ${bad.length?`<ul class="wl">${bad.map(x=>`<li>${sentence(x.q,true)}<div class="k">${esc(x.q.ko)} · 고른 답: ${esc(x.opts[x.pick])}</div></li>`).join('')}</ul>`:''}
+  <div class="row2">${bad.length?'<button class="btn" id="redo">틀린 문제 다시</button>':''}<button class="btn ghost" id="again">새로 시작</button></div></div>`;
+}
+$('#qcard').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k!==undefined)answer(+b.dataset.k);
+  else if(b.id==='next')next();
+  else if(b.id==='again')start();
+  else if(b.id==='redo'){set=set.filter(x=>x.opts[x.pick]!==x.q.ans).map(x=>({q:x.q,opts:shuffle(x.q.opts.slice()),pick:null}));idx=0;render()}
+});
+$('#go').addEventListener('click',start);
+document.addEventListener('keydown',e=>{
+  if($('#quiz').hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  const k='abc123'.indexOf(e.key.toLowerCase());
+  const x=set[idx];
+  if(k>=0&&x&&x.pick===null&&k%3<x.opts.length){answer(k%3);e.preventDefault()}
+  else if(e.key==='Enter'&&x&&x.pick!==null&&e.target.id!=='next'){next();e.preventDefault()}
+});
+
+function renderWords(){
+  const f=$('#q').value.trim().toLowerCase();
+  const hit=p=>!f||(p.t+' '+p.tip+' '+p.w.map(w=>w.join(' ')).join(' ')).toLowerCase().includes(f);
+  $('#wlist').innerHTML=Object.keys(CAT).map(c=>{
+    const ps=D.filter(p=>p.c===c&&hit(p));if(!ps.length)return'';
+    return `<div class="grp"><h2>${esc(CAT[c])}</h2><div class="grid">${ps.map(p=>`<div class="wc"><h3><span>${p.n}</span>${esc(p.t)}</h3>
+    ${p.w.map(w=>`<div class="w"><b>${esc(w[0])}</b><span class="m">${esc(w[1])}</span><p class="e">${esc(w[2]).replace(/\[(.+?)\]/,'<em>$1</em>')}</p><p class="t">${esc(w[3])}</p></div>`).join('')}
+    <p class="tp">${esc(p.tip)}</p></div>`).join('')}</div></div>`}).join('')||'<p class="empty">찾는 단어가 없어요.</p>';
+}
+$('#q').addEventListener('input',renderWords);
+
+function show(){
+  const v=location.hash==='#words'?'words':'quiz';
+  $('#quiz').hidden=v!=='quiz';$('#words').hidden=v!=='words';
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.v});
+window.addEventListener('hashchange',show);
+
+const boot=d=>{
+  d=d||{};
+  if(d.sc)$('#scope').value=d.sc;
+  if(d.n)$('#count').value=d.n;
+  if(Array.isArray(d.set)&&d.set.every(r=>BY[r[0]])){set=d.set.map(r=>({q:BY[r[0]],opts:r[1],pick:r[2]}));idx=d.idx||0;render()}
+  else start();
+};
+window.claude?.hot?.snapshot?.(()=>({sc:$('#scope').value,n:$('#count').value,idx,set:set.map(x=>[x.q.id,x.opts,x.pick])}));
+renderWords();show();
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
